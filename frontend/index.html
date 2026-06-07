@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/one-dark.min.css">
+</head>
+
+<body>
+
+  <button class="toggle-sidebar-btn" id="toggleSidebar" title="Toggle Sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  </button>
+
+  <div class="app" id="appRoot">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+        </div>
+        <div>
+          <div class="logo-title">DSA Analyzer</div>
+          <div class="logo-sub">AI-Powered</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="analyze">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span>Analyze</span>
+        </button>
+        <button class="nav-btn" data-tab="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="12 8 12 12 14 14" />
+            <path d="M3.05 11a9 9 0 1 0 .5-4.5" />
+            <polyline points="3 3 3 7 7 7" />
+          </svg>
+          <span>History</span>
+        </button>
+        <button class="nav-btn" data-tab="tracker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+          <span>Tracker</span>
+        </button>
+        <button class="nav-btn" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-samples">
+        <div class="samples-label">Quick Samples</div>
+        <button class="sample-btn" data-sample="bubble">Bubble Sort</button>
+        <button class="sample-btn" data-sample="binary">Binary Search</button>
+        <button class="sample-btn" data-sample="bfs">BFS Graph</button>
+        <button class="sample-btn" data-sample="dp">DP - Fibonacci</button>
+        <button class="sample-btn" data-sample="merge">Merge Sort</button>
+        <button class="sample-btn" data-sample="dijkstra">Dijkstra</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="api-status" id="apiStatus">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">No API Key</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- Analyze Tab -->
+      <div class="tab-content active" id="tab-analyze">
+        <div class="workspace">
+
+          <!-- Editor Panel -->
+          <div class="editor-panel">
+            <div class="panel-header">
+              <div class="panel-header-left">
+                <span class="panel-title">Code Editor</span>
+                <div class="lang-pills">
+                  <button class="lang-pill active" data-lang="python">Python</button>
+                  <button class="lang-pill" data-lang="javascript">JavaScript</button>
+                  <button class="lang-pill" data-lang="java">Java</button>
+                  <button class="lang-pill" data-lang="cpp">C++</button>
+                </div>
+              </div>
+              <div class="panel-header-right">
+                <span class="char-count" id="charCount">0 lines</span>
+                <button class="icon-btn" id="convertBtn" title="Convert to another language">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+                    <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+                  </svg>
+                </button>
+                <button class="icon-btn" id="clearBtn" title="Clear editor">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                  </svg>
+                </button>
+                <button class="icon-btn" id="copyBtn" title="Copy code">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-container">
+              <textarea id="codeEditor"></textarea>
+            </div>
+
+            <div class="editor-footer">
+              <div class="auto-badge" id="autoBadge">
+                <span class="pulse"></span> Auto-analyze on
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="run-btn" id="runBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  Run
+                </button>
+                <button class="analyze-btn" id="analyzeBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                  </svg>
+                  Analyze
+                </button>
+              </div>
+            </div>
+
+            <!-- Output Terminal — sits BELOW footer as a flex child, hidden by default -->
+            <div class="terminal" id="terminal" style="display:none">
+              <div class="terminal-header">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="terminal-dot" style="background:#f05050"></span>
+                  <span class="terminal-dot" style="background:#f0a030"></span>
+                  <span class="terminal-dot" style="background:#22c78e"></span>
+                  <span class="terminal-title">Output</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="terminal-time" id="terminalTime"></span>
+                  <button class="terminal-close" id="terminalClose">✕</button>
+                </div>
+              </div>
+              <div class="terminal-body" id="terminalBody">
+                <span class="terminal-prompt">$</span> Running...
+              </div>
+              <div class="terminal-input-row" id="terminalInputRow" style="display:none">
+                <span class="terminal-prompt">stdin:</span>
+                <input type="text" class="terminal-input" id="stdinInput" placeholder="Enter input for your program...">
+                <button class="terminal-run-with-input" id="runWithInput">Run ↵</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resizer -->
+          <div class="resizer" id="resizer"></div>
+
+          <!-- Results Panel -->
+          <div class="results-panel">
+            <div class="results-tabs">
+              <button class="rtab active" data-rtab="complexity">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                Complexity
+              </button>
+              <button class="rtab" data-rtab="errors">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                Errors
+                <span class="rtab-badge" id="errorBadge" style="display:none"></span>
+              </button>
+              <button class="rtab" data-rtab="hints">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                Hints
+              </button>
+              <button class="rtab" data-rtab="explain">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Explain
+              </button>
+              <button class="rtab" data-rtab="optimize">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+                Optimize
+              </button>
+            </div>
+
+            <div class="results-body" id="resultsBody">
+              <!-- ── Complexity Tab ── -->
+              <div class="rtab-content active" id="rtab-complexity">
+                <div class="complexity-grid" id="complexityGrid">
+                  <div class="empty-state" id="complexityEmpty">
+                    <div class="empty-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                      </svg>
+                    </div>
+                    <div class="empty-title">Ready to analyze</div>
+                    <div class="empty-sub">Paste code or pick a sample to begin</div>
+                  </div>
+
+                  <div class="complexity-cards" id="complexityCards" style="display:none">
+                    <!-- Time & Space -->
+                    <div class="ccard time-card">
+                      <div class="ccard-label">Time Complexity</div>
+                      <div class="ccard-val" id="timeVal">—</div>
+                      <div class="ccard-sub" id="timeSub"></div>
+                      <div class="cbar"><div class="cbar-fill" id="timeFill"></div></div>
+                    </div>
+                    <div class="ccard space-card">
+                      <div class="ccard-label">Space Complexity</div>
+                      <div class="ccard-val" id="spaceVal">—</div>
+                      <div class="ccard-sub" id="spaceSub"></div>
+                      <div class="cbar"><div class="cbar-fill" id="spaceFill" style="background:var(--blue)"></div></div>
+                    </div>
+
+                    <!-- Algorithm info -->
+                    <div class="algo-card" id="algoCard">
+                      <div class="algo-name" id="algoName"></div>
+                      <div class="algo-class" id="algoClass"></div>
+                      <div class="algo-desc" id="algoDesc"></div>
+                    </div>
+
+                    <!-- ✅ FIX: LeetCode + Codeforces difficulty card — was missing entirely -->
+                    <div class="difficulty-card">
+                      <div class="diff-platform-row">
+                        <!-- LeetCode -->
+                        <div class="diff-platform-block">
+                          <div class="difficulty-label">LeetCode</div>
+                          <div id="difficultyBadge" class="difficulty-badge medium">Medium</div>
+                        </div>
+                        <!-- Codeforces -->
+                        <div class="diff-platform-block cf-block">
+                          <div class="difficulty-label">Codeforces</div>
+                          <div id="cfRatingBadge" class="cf-rating-badge cf-gray">800</div>
+                        </div>
+                      </div>
+                      <div class="difficulty-reason" id="difficultyReason"></div>
+                      <div class="cf-tier-label" id="cfTierLabel"></div>
+                      <div class="cf-bar-outer">
+                        <div class="cf-bar-inner" id="cfBarFill"></div>
+                      </div>
+                      <div class="cf-bar-scale"><span>800</span><span>1600</span><span>2400</span><span>3500</span></div>
+                      <!-- Difficulty meter -->
+                      <div class="difficulty-meter" style="margin-top:10px">
+                        <div class="difficulty-segment easy" id="diffSegEasy"></div>
+                        <div class="difficulty-segment medium" id="diffSegMed"></div>
+                        <div class="difficulty-segment hard" id="diffSegHard"></div>
+                      </div>
+                      <div class="difficulty-labels">
+                        <span>Easy</span><span>Medium</span><span>Hard</span>
+                      </div>
+                      <!-- Topic tags -->
+                      <div class="topic-tags-section">
+                        <div class="topic-tags-label">Topics</div>
+                        <div class="topic-tags-row" id="topicTagsRow"></div>
+                      </div>
+                    </div>
+
+                    <!-- Big-O Spectrum -->
+                    <div class="complexity-chart" id="complexityChart">
+                      <div class="chart-title">Big-O Spectrum</div>
+                      <div class="chart-bars" id="chartBars"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── Errors Tab ── -->
+              <div class="rtab-content" id="rtab-errors">
+                <div id="errorsList"></div>
+              </div>
+
+              <!-- ── Hints Tab ── -->
+              <div class="rtab-content" id="rtab-hints">
+                <div id="hintsList"></div>
+              </div>
+
+              <!-- ── Explain Tab ── -->
+              <div class="rtab-content" id="rtab-explain">
+                <div id="explainContent"></div>
+              </div>
+
+              <!-- ── Optimize Tab ── -->
+              <div class="rtab-content" id="rtab-optimize">
+                <div id="optimizeContent"></div>
+              </div>
+            </div>
+
+            <div class="analyzing-overlay" id="analyzingOverlay" style="display:none">
+              <div class="analyzing-spinner"></div>
+              <div class="analyzing-text" id="analyzingText">Analyzing your code...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Tab -->
+      <div class="tab-content" id="tab-history">
+        <div class="history-header">
+          <h2>Analysis History</h2>
+          <button class="clear-history-btn" id="clearHistoryBtn">Clear All</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty-state" style="margin-top:4rem">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polyline points="12 8 12 12 14 14" />
+                <path d="M3.05 11a9 9 0 1 0 .5-4.5" />
+                <polyline points="3 3 3 7 7 7" />
+              </svg>
+            </div>
+            <div class="empty-title">No history yet</div>
+            <div class="empty-sub">Your past analyses will appear here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ FIX: Tracker Tab — was missing entirely from HTML -->
+      <div class="tab-content" id="tab-tracker">
+        <div class="tracker-header">
+          <h2 style="font-family:var(--display);font-size:16px;font-weight:700;">Weakness Tracker</h2>
+          <button class="clear-history-btn" id="clearTrackerBtn">Reset</button>
+        </div>
+        <div class="tracker-stats-row">
+          <div class="tracker-stat-card">
+            <div class="tracker-stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div class="tracker-stat-val" id="trackerTotalAnalyses">0</div>
+            <div class="tracker-stat-label">Total Analyses</div>
+          </div>
+          <div class="tracker-stat-card">
+            <div class="tracker-stat-icon" style="background:rgba(240,80,80,0.12);border-color:rgba(240,80,80,0.25);color:var(--red)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="tracker-stat-val" id="trackerTotalErrors">0</div>
+            <div class="tracker-stat-label">Total Errors</div>
+          </div>
+        </div>
+        <div class="tracker-topics-section">
+          <div class="tracker-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px">
+              <path d="M18 20V10M12 20V4M6 20v-6"/>
+            </svg>
+            Error Rate by Topic
+          </div>
+          <div id="trackerTopics"></div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="tab-content" id="tab-settings">
+        <div class="settings-wrap">
+          <h2 class="settings-title">Settings</h2>
+          <div class="setting-group">
+            <div class="setting-label">Gemini API Key <span style="font-size:11px;color:#22c78e;font-weight:500;">(Free!)</span></div>
+            <div class="setting-desc">Get your free key from <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> — no credit card needed</div>
+            <div class="api-key-row">
+              <input type="password" class="setting-input" id="apiKeyInput" placeholder="AIza...">
+              <button class="save-btn" id="saveApiKey">Save</button>
+            </div>
+            <div class="api-key-feedback" id="apiKeyFeedback"></div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Auto-analyze</div>
+            <div class="setting-desc">Automatically analyze code as you type</div>
+            <label class="toggle">
+              <input type="checkbox" id="autoAnalyzeToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Debounce delay</div>
+            <div class="setting-desc">Wait time (ms) after typing before analysis triggers</div>
+            <input type="range" id="debounceRange" min="500" max="3000" step="100" value="1200" class="range-input">
+            <span class="range-val" id="debounceVal">1200ms</span>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Theme</div>
+            <div class="setting-desc">Editor color theme</div>
+            <select class="setting-select" id="themeSelect">
+              <option value="one-dark">One Dark</option>
+              <option value="monokai">Monokai</option>
+              <option value="dracula">Dracula</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Convert Modal -->
+  <div class="modal-overlay" id="convertOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+            <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="modal-title">Convert Code</div>
+          <div class="modal-subtitle" id="convertSubtitle">Translate to another language</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc">Select the target language to convert your code to:</div>
+        <div class="convert-lang-grid" id="convertLangGrid">
+          <button class="convert-lang-btn" data-lang="python"><span class="convert-lang-icon">🐍</span><span>Python</span></button>
+          <button class="convert-lang-btn" data-lang="javascript"><span class="convert-lang-icon">𝙅𝙎</span><span>JavaScript</span></button>
+          <button class="convert-lang-btn" data-lang="java"><span class="convert-lang-icon">☕</span><span>Java</span></button>
+          <button class="convert-lang-btn" data-lang="cpp"><span class="convert-lang-icon">⚡</span><span>C++</span></button>
+          <button class="convert-lang-btn" data-lang="c"><span class="convert-lang-icon">©</span><span>C</span></button>
+          <button class="convert-lang-btn" data-lang="typescript"><span class="convert-lang-icon">𝙏𝙎</span><span>TypeScript</span></button>
+        </div>
+        <div class="modal-warn" id="convertWarn" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          Current code will be replaced. It's saved so you can undo.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn cancel" id="convertCancel">Cancel</button>
+        <button class="modal-btn confirm" id="convertConfirm" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4" /><path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+          Convert
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <div class="modal-title" id="modalTitle">Apply Optimization</div>
+          <div class="modal-subtitle">This will replace your current code</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc" id="modalDesc"></div>
+        <div class="modal-info">
+          <div class="modal-info-card">
+            <div class="modal-info-label">Time Complexity</div>
+            <div class="modal-info-val" id="modalTime"></div>
+          </div>
+          <div class="modal-info-card">
+            <div class="modal-info-label">Space Complexity</div>
+            <div class="modal-info-val" id="modalSpace"></div>
+          </div>
+        </div>
+        <div class="modal-warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          Your current code will be saved — you can undo anytime
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn cancel" id="modalCancel">Cancel</button>
+        <button class="modal-btn confirm" id="modalConfirm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 11 12 14 22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          Apply Solution
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+  <script src="app.js" defer></script>
+</body>
+
+</html>
